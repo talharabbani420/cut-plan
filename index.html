@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Cut Plan</title>
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff1a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cut Plan">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --warm: #f5f5f5;
+    --red: #ff1a1a;
+    --black: #050505;
+    --gray: #6b6b6b;
+    --line: #e5e5e5;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    background: var(--warm);
+    color: var(--black);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  header {
+    border-bottom: 2px solid var(--black);
+    padding-bottom: 32px;
+    margin-bottom: 48px;
+  }
+  .tag {
+    display: inline-block;
+    background: var(--red);
+    color: var(--warm);
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(36px, 6vw, 56px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+  h1 span { color: var(--red); }
+  .subtitle {
+    font-size: 18px;
+    color: var(--gray);
+    max-width: 600px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .stat {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .stat-value .unit { font-size: 14px; color: var(--gray); font-weight: 500; }
+
+  nav.toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 40px 0;
+  }
+  nav.toc a {
+    background: white;
+    border: 1px solid var(--line);
+    padding: 8px 16px;
+    border-radius: 100px;
+    text-decoration: none;
+    color: var(--black);
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  nav.toc a:hover {
+    background: var(--black);
+    color: var(--warm);
+    border-color: var(--black);
+  }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  h2 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  h2::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+  }
+  .section-sub {
+    color: var(--gray);
+    font-size: 15px;
+    margin-bottom: 24px;
+  }
+
+  h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.3px;
+  }
+  h4 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 16px;
+  }
+  .card.accent {
+    border-left: 4px solid var(--red);
+  }
+  .card.dark {
+    background: var(--black);
+    color: var(--warm);
+    border-color: var(--black);
+  }
+  .card.dark h3, .card.dark h4 { color: var(--warm); }
+  .card.dark .meta { color: #a0a0a0; }
+
+  .meta {
+    font-size: 13px;
+    color: var(--gray);
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  .meta .dot { margin: 0 6px; opacity: 0.4; }
+
+  ul { list-style: none; padding: 0; }
+  ul li {
+    padding: 8px 0 8px 24px;
+    position: relative;
+    border-bottom: 1px solid var(--line);
+  }
+  ul li:last-child { border-bottom: none; }
+  ul li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 18px;
+    width: 12px;
+    height: 2px;
+    background: var(--red);
+  }
+  .card.dark ul li { border-color: #1a1a1a; }
+
+  .protein-tag {
+    display: inline-block;
+    background: var(--warm);
+    color: var(--black);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-left: 8px;
+  }
+  .card.dark .protein-tag { background: var(--red); color: var(--warm); }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .schedule {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .day-chip {
+    background: var(--warm);
+    border: 1px solid var(--line);
+    padding: 12px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .day-chip .d { font-size: 11px; color: var(--gray); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+  .day-chip .label { font-weight: 700; margin-top: 4px; font-size: 14px; }
+  .day-chip.rest { background: white; opacity: 0.6; }
+  .day-chip.refeed { background: var(--red); color: var(--warm); border-color: var(--red); }
+  .day-chip.refeed .d { color: rgba(255,255,255,0.8); }
+
+  .shopping-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .shop-item {
+    background: var(--warm);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .shop-item .desc { flex: 1; }
+  .shop-item .price {
+    font-weight: 700;
+    color: var(--red);
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .shop-item strong { font-weight: 700; }
+  .total-card {
+    background: var(--black);
+    color: var(--warm);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .total-card .tot-label {
+    font-size: 12px;
+    color: #a0a0a0;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+  }
+  .total-card .tot-value {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+  .total-card .tot-value .c { color: var(--red); }
+  .total-card .tot-sub { font-size: 13px; color: #a0a0a0; margin-top: 2px; }
+
+  .timeline-item {
+    padding: 12px 0 12px 28px;
+    position: relative;
+    border-left: 2px solid var(--line);
+    margin-left: 10px;
+  }
+  .timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 18px;
+    width: 12px;
+    height: 12px;
+    background: var(--red);
+    border-radius: 50%;
+  }
+  .timeline-item .week {
+    font-size: 12px;
+    color: var(--red);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .warning {
+    background: #fff4f4;
+    border: 1px solid #ffd0d0;
+    border-left: 4px solid var(--red);
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+  .warning h4 { color: var(--red); margin-bottom: 8px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th, td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  th {
+    background: var(--black);
+    color: var(--warm);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.8px;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  footer {
+    text-align: center;
+    padding-top: 48px;
+    border-top: 1px solid var(--line);
+    color: var(--gray);
+    font-size: 13px;
+  }
+  footer strong { color: var(--black); }
+
+  @media print {
+    body { background: white; }
+    nav.toc, .warning { page-break-inside: avoid; }
+    .card { break-inside: avoid; }
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 32px 16px 64px; }
+    h1 { font-size: 36px; }
+    h2 { font-size: 26px; }
+    .card { padding: 20px; }
+  }
+
+  .exercise {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .exercise:last-child { border-bottom: none; }
+  .card.dark .exercise { border-color: #1a1a1a; }
+  .ex-svg {
+    width: 64px;
+    height: 64px;
+    background: var(--warm);
+    border-radius: 10px;
+    padding: 6px;
+    flex-shrink: 0;
+  }
+  .card.dark .ex-svg { background: #1a1a1a; }
+  .ex-body { min-width: 0; }
+  .ex-title {
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .ex-title .reps { font-weight: 500; color: var(--gray); font-size: 13px; }
+  .card.dark .ex-title .reps { color: #a0a0a0; }
+  .ex-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+    align-items: center;
+  }
+  .ex-weight {
+    background: var(--red);
+    color: var(--warm);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .ex-weight.bw { background: var(--black); }
+  .ex-demo {
+    color: var(--red);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .card.dark .ex-demo { color: var(--warm); text-decoration: underline; }
+  .ex-demo:hover { text-decoration: underline; }
+
+  .progression {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .prog-step {
+    background: var(--warm);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    position: relative;
+  }
+  .prog-step .wk {
+    font-size: 11px;
+    color: var(--red);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .prog-step .goal {
+    font-weight: 700;
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  .prog-step .det {
+    font-size: 12px;
+    color: var(--gray);
+    margin-top: 4px;
+  }
+
+  .to-top {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 52px;
+    height: 52px;
+    background: var(--red);
+    color: var(--warm);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255, 26, 26, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    z-index: 100;
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease;
+  }
+  .to-top.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .to-top:hover {
+    background: var(--black);
+  }
+  .to-top svg {
+    width: 22px;
+    height: 22px;
+    stroke: var(--warm);
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media print {
+    .to-top { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <span class="tag">Cut · Summer 2026</span>
+  <h1>Fat loss <span>+</span> muscle retention plan</h1>
+  <p class="subtitle">2 meals a day, 3 workouts a week, two 5 kg dumbbells and a pull-up bar. Designed for time efficiency, budget, and summer heat.</p>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Age</div>
+      <div class="stat-value">19 <span class="unit">yrs</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Weight</div>
+      <div class="stat-value">73 <span class="unit">kg</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Height</div>
+      <div class="stat-value">5'9"</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Daily Target</div>
+      <div class="stat-value">1500 <span class="unit">kcal</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Protein</div>
+      <div class="stat-value">~150 <span class="unit">g</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#diet">Diet</a>
+  <a href="#lunch">Lunch Prep</a>
+  <a href="#dinner">Dinner</a>
+  <a href="#workout">Workout</a>
+  <a href="#rules">Daily Rules</a>
+  <a href="#timeline">Timeline</a>
+  <a href="#shopping">Shopping</a>
+</nav>
+
+<section id="diet">
+  <h2>The Diet</h2>
+  <p class="section-sub">Two meals a day. Fasted until 1pm. Black coffee, green tea, water free anytime.</p>
+
+  <div class="card accent">
+    <h3>Daily macros</h3>
+    <div class="stats" style="margin-top:16px;">
+      <div class="stat"><div class="stat-label">Calories</div><div class="stat-value">~1500 <span class="unit">kcal</span></div></div>
+      <div class="stat"><div class="stat-label">Protein</div><div class="stat-value">~150 <span class="unit">g</span></div></div>
+      <div class="stat"><div class="stat-label">Fat</div><div class="stat-value">~45 <span class="unit">g</span></div></div>
+      <div class="stat"><div class="stat-label">Carbs</div><div class="stat-value">~110 <span class="unit">g</span></div></div>
+    </div>
+  </div>
+
+  <div class="warning" style="margin-top:16px;">
+    <h4>Floor warning — don't go below 1500 kcal</h4>
+    <ul>
+      <li>This is already a ~42% deficit from your TDEE (~2600 kcal). Aggressive.</li>
+      <li>Safe for 6–8 weeks max. After that, diet-break 1 week at 2400 kcal before resuming.</li>
+      <li>Below 1500, sleep tanks, lifts drop, hormones crash. Not worth it at 19.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="lunch">
+  <h2>Meal 1 — Lunch</h2>
+  <p class="section-sub">Sunday-prep chicken salad bowl. One cook, seven lunches, two-minute daily assembly.</p>
+
+  <div class="card">
+    <div class="meta">~750 kcal <span class="dot">•</span> ~78g protein <span class="dot">•</span> Eat around 1pm</div>
+    <h3>The Bowl (per day)</h3>
+    <ul>
+      <li>280g chicken breast (raw weight), diced after cooking <span class="protein-tag">62g P</span></li>
+      <li>70g cooked rice (~25g dry), on the side</li>
+      <li>1 boiled egg, 50g (optional — skip on hot days) <span class="protein-tag">6g P</span></li>
+      <li>50g boiled chickpeas (~⅓ cup) <span class="protein-tag">4g P</span></li>
+      <li>100g shredded cabbage + 50g grated carrot</li>
+      <li>100g cucumber + 100g tomato + 60g onion (fresh-cut)</li>
+      <li>10 ml dressing (oil + vinegar + mustard + garlic + chili)</li>
+      <li>100g dahi (plain, low-fat) <span class="protein-tag">4g P</span></li>
+      <li>15 ml lemon juice (½ lemon), 2g salt, 1g chili flakes</li>
+    </ul>
+  </div>
+
+  <div class="card dark">
+    <h3>Sunday prep — 45 minutes</h3>
+    <ul>
+      <li><strong>Marinate 2 kg</strong> chicken breast: 15g salt, 5g pepper, 10g paprika, 10g cumin, 20g garlic paste, 30ml lemon, 5ml oil</li>
+      <li><strong>Grill or pan-sear</strong> in batches, then dice → yields 280g raw × 7 portions</li>
+      <li><strong>Boil 7 eggs</strong> (~350g), 9 min, ice bath, shell-on in fridge</li>
+      <li><strong>Boil 130g dry chickpeas</strong> → ~350g cooked (50g × 7 portions)</li>
+      <li><strong>Shred 700g cabbage + 350g carrots</strong> (100g + 50g per day) — dry, sealed box</li>
+      <li><strong>Dressing jar:</strong> 70ml oil + 150ml vinegar + 45ml mustard + 15g garlic + 5g chili</li>
+    </ul>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>Storage rules</h4>
+      <ul>
+        <li>Cooked chicken: 4 days fridge, freeze days 5–7</li>
+        <li>Boiled eggs: 7 days shell-on</li>
+        <li>Cabbage/carrot shred: 6–7 days dry + sealed</li>
+        <li>Cucumber/tomato: cut fresh daily (30 sec)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Flavor rotation</h4>
+      <ul>
+        <li>Mon/Wed/Fri — lemon + oil + chili (Med)</li>
+        <li>Tue/Thu — dahi + garlic + cumin (creamy)</li>
+        <li>Sat — hot sauce + lime + cilantro (Mexican)</li>
+        <li>Sun — double the rice portion (refeed day)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="dinner">
+  <h2>Meal 2 — Dinner</h2>
+  <p class="section-sub">Same plate every night. Prepped Sunday alongside lunch chicken — just heat and serve.</p>
+
+  <div class="card accent">
+    <div class="meta">~750 kcal <span class="dot">•</span> ~72g protein <span class="dot">•</span> Eat around 8–9pm</div>
+    <h3>Grilled Chicken Plate (every day)</h3>
+    <ul>
+      <li>250g chicken thigh (raw weight), grilled <span class="protein-tag">50g P</span></li>
+      <li>Marinade: 15ml lemon + 10g garlic + 2g chili + 2g salt + 5ml oil</li>
+      <li>100g cooked rice (~35g dry)</li>
+      <li>Salad: 100g cucumber + 100g tomato + 60g onion + 15ml lemon + 2g salt</li>
+      <li>Raita: 250g dahi + 50g grated cucumber + 1g cumin + 2g salt <span class="protein-tag">14g P</span></li>
+    </ul>
+  </div>
+
+  <div class="card dark">
+    <h3>Combined Sunday prep — grill once, eat all week</h3>
+    <p class="meta" style="margin-bottom:16px;">Cook all 7 days of lunch AND dinner chicken in one session. Total: ~60 min.</p>
+    <ul>
+      <li><strong>Buy 3.75 kg chicken</strong> (raw): 2 kg breast for lunch + 1.75 kg thigh for dinner</li>
+      <li><strong>Marinate both batches separately</strong> — lunch uses paprika/cumin, dinner uses lemon/garlic/chili</li>
+      <li><strong>Grill in waves</strong> — lunch batch diced, dinner batch kept whole (reheats better)</li>
+      <li><strong>Store</strong> — 4 days fridge, days 5–7 in freezer, thaw morning of</li>
+      <li><strong>Reheat for dinner</strong> — microwave 90s or pan 2 min. Rice fresh each night (10 min, or batch-cook 2 days' worth)</li>
+    </ul>
+  </div>
+</section>
+
+<section id="workout">
+  <h2>The Workout</h2>
+  <p class="section-sub">3 days per week, 30 min per session. Casual pace. <strong>Two 5 kg dumbbells + pull-up bar.</strong> Since weight is fixed, progress comes from higher reps, slower tempo, and harder bodyweight variations.</p>
+
+  <div class="warning" style="margin-top:8px; margin-bottom:24px;">
+    <h4>How to get stronger on fixed 5 kg dumbbells</h4>
+    <ul>
+      <li><strong>Rep progression:</strong> start at the low end (e.g. 10 reps), add 1 rep each week until you hit the top (e.g. 20). Then make tempo harder.</li>
+      <li><strong>Tempo progression:</strong> 3s down → 4s down → 5s down + 1s pause at the bottom. Lighter weight becomes "heavy" this way.</li>
+      <li><strong>Bodyweight progression:</strong> push-ups → decline → diamond → archer. Squats → Bulgarian → pistol.</li>
+      <li><strong>Density progression:</strong> same work in less time. Cut rest from 90s → 60s → 45s between sets.</li>
+      <li><strong>Stack both DBs</strong> (hold together as one 10 kg weight) for squats, RDLs, swings.</li>
+    </ul>
+  </div>
+
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="ex-floor-press" viewBox="0 0 80 80">
+        <line x1="5" y1="60" x2="75" y2="60" stroke="#050505" stroke-width="2"/>
+        <circle cx="15" cy="54" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="20" y1="54" x2="50" y2="54" stroke="#050505" stroke-width="2"/>
+        <line x1="50" y1="54" x2="62" y2="44" stroke="#050505" stroke-width="2"/>
+        <line x1="62" y1="44" x2="62" y2="58" stroke="#050505" stroke-width="2"/>
+        <line x1="35" y1="54" x2="35" y2="32" stroke="#050505" stroke-width="2"/>
+        <rect x="28" y="22" width="14" height="10" rx="2" fill="#ff1a1a"/>
+      </symbol>
+      <symbol id="ex-pike" viewBox="0 0 80 80">
+        <line x1="5" y1="70" x2="75" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="12" y1="70" x2="40" y2="20" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="20" x2="55" y2="52" stroke="#050505" stroke-width="2"/>
+        <line x1="55" y1="52" x2="55" y2="70" stroke="#050505" stroke-width="2"/>
+        <circle cx="40" cy="16" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="40" y1="20" x2="50" y2="34" stroke="#ff1a1a" stroke-width="2.5"/>
+      </symbol>
+      <symbol id="ex-row" viewBox="0 0 80 80">
+        <line x1="5" y1="70" x2="75" y2="70" stroke="#050505" stroke-width="2"/>
+        <circle cx="22" cy="28" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="26" y1="31" x2="58" y2="40" stroke="#050505" stroke-width="2"/>
+        <line x1="58" y1="40" x2="58" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="58" y1="40" x2="50" y2="30" stroke="#050505" stroke-width="2"/>
+        <rect x="44" y="22" width="12" height="8" rx="2" fill="#ff1a1a"/>
+      </symbol>
+      <symbol id="ex-curl" viewBox="0 0 80 80">
+        <line x1="5" y1="70" x2="75" y2="70" stroke="#050505" stroke-width="2"/>
+        <circle cx="40" cy="15" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="40" y1="20" x2="40" y2="55" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="55" x2="32" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="55" x2="48" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="30" x2="32" y2="38" stroke="#050505" stroke-width="2"/>
+        <line x1="32" y1="38" x2="40" y2="28" stroke="#050505" stroke-width="2"/>
+        <rect x="36" y="22" width="8" height="8" rx="1" fill="#ff1a1a"/>
+      </symbol>
+      <symbol id="ex-press" viewBox="0 0 80 80">
+        <line x1="5" y1="70" x2="75" y2="70" stroke="#050505" stroke-width="2"/>
+        <circle cx="40" cy="25" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="40" y1="30" x2="40" y2="55" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="55" x2="32" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="55" x2="48" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="35" x2="28" y2="18" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="35" x2="52" y2="18" stroke="#050505" stroke-width="2"/>
+        <rect x="22" y="10" width="12" height="8" rx="1" fill="#ff1a1a"/>
+        <rect x="46" y="10" width="12" height="8" rx="1" fill="#ff1a1a"/>
+      </symbol>
+      <symbol id="ex-squat" viewBox="0 0 80 80">
+        <line x1="5" y1="70" x2="75" y2="70" stroke="#050505" stroke-width="2"/>
+        <circle cx="40" cy="20" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="40" y1="25" x2="40" y2="42" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="42" x2="28" y2="55" stroke="#050505" stroke-width="2"/>
+        <line x1="28" y1="55" x2="32" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="42" x2="52" y2="55" stroke="#050505" stroke-width="2"/>
+        <line x1="52" y1="55" x2="48" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="32" x2="32" y2="40" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="32" x2="48" y2="40" stroke="#050505" stroke-width="2"/>
+        <rect x="32" y="36" width="16" height="10" rx="2" fill="#ff1a1a"/>
+      </symbol>
+      <symbol id="ex-rdl" viewBox="0 0 80 80">
+        <line x1="5" y1="70" x2="75" y2="70" stroke="#050505" stroke-width="2"/>
+        <circle cx="25" cy="30" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="28" y1="33" x2="52" y2="46" stroke="#050505" stroke-width="2"/>
+        <line x1="52" y1="46" x2="52" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="52" y1="46" x2="52" y2="60" stroke="#050505" stroke-width="2"/>
+        <line x1="38" y1="40" x2="38" y2="58" stroke="#050505" stroke-width="2"/>
+        <rect x="32" y="58" width="12" height="8" rx="1" fill="#ff1a1a"/>
+      </symbol>
+      <symbol id="ex-bulgarian" viewBox="0 0 80 80">
+        <line x1="5" y1="70" x2="75" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="50" y1="55" x2="72" y2="55" stroke="#050505" stroke-width="2"/>
+        <circle cx="30" cy="18" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="30" y1="23" x2="30" y2="45" stroke="#050505" stroke-width="2"/>
+        <line x1="30" y1="45" x2="25" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="30" y1="45" x2="58" y2="55" stroke="#050505" stroke-width="2"/>
+        <line x1="30" y1="30" x2="20" y2="42" stroke="#050505" stroke-width="2"/>
+        <line x1="30" y1="30" x2="40" y2="42" stroke="#050505" stroke-width="2"/>
+        <rect x="14" y="40" width="10" height="8" rx="1" fill="#ff1a1a"/>
+        <rect x="36" y="40" width="10" height="8" rx="1" fill="#ff1a1a"/>
+      </symbol>
+      <symbol id="ex-plank" viewBox="0 0 80 80">
+        <line x1="5" y1="65" x2="75" y2="65" stroke="#050505" stroke-width="2"/>
+        <circle cx="15" cy="40" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="20" y1="42" x2="60" y2="42" stroke="#050505" stroke-width="2"/>
+        <line x1="60" y1="42" x2="65" y2="65" stroke="#050505" stroke-width="2"/>
+        <line x1="25" y1="42" x2="25" y2="65" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="42" x2="40" y2="65" stroke="#050505" stroke-width="2"/>
+      </symbol>
+      <symbol id="ex-hang" viewBox="0 0 80 80">
+        <line x1="10" y1="15" x2="70" y2="15" stroke="#ff1a1a" stroke-width="3"/>
+        <line x1="35" y1="15" x2="35" y2="25" stroke="#050505" stroke-width="2"/>
+        <line x1="45" y1="15" x2="45" y2="25" stroke="#050505" stroke-width="2"/>
+        <circle cx="40" cy="30" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="40" y1="35" x2="40" y2="60" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="60" x2="34" y2="72" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="60" x2="46" y2="72" stroke="#050505" stroke-width="2"/>
+      </symbol>
+      <symbol id="ex-scap" viewBox="0 0 80 80">
+        <line x1="10" y1="12" x2="70" y2="12" stroke="#ff1a1a" stroke-width="3"/>
+        <line x1="32" y1="12" x2="32" y2="22" stroke="#050505" stroke-width="2"/>
+        <line x1="48" y1="12" x2="48" y2="22" stroke="#050505" stroke-width="2"/>
+        <circle cx="40" cy="26" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="40" y1="31" x2="40" y2="55" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="55" x2="34" y2="68" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="55" x2="46" y2="68" stroke="#050505" stroke-width="2"/>
+        <path d="M 36 24 Q 40 30 44 24" stroke="#ff1a1a" stroke-width="2" fill="none"/>
+      </symbol>
+      <symbol id="ex-negpull" viewBox="0 0 80 80">
+        <line x1="10" y1="10" x2="70" y2="10" stroke="#ff1a1a" stroke-width="3"/>
+        <line x1="28" y1="10" x2="34" y2="22" stroke="#050505" stroke-width="2"/>
+        <line x1="52" y1="10" x2="46" y2="22" stroke="#050505" stroke-width="2"/>
+        <circle cx="40" cy="20" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="40" y1="25" x2="40" y2="50" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="50" x2="34" y2="65" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="50" x2="46" y2="65" stroke="#050505" stroke-width="2"/>
+        <path d="M 22 40 L 16 50 L 22 50" stroke="#ff1a1a" stroke-width="2" fill="none"/>
+      </symbol>
+      <symbol id="ex-knee" viewBox="0 0 80 80">
+        <line x1="10" y1="10" x2="70" y2="10" stroke="#ff1a1a" stroke-width="3"/>
+        <line x1="35" y1="10" x2="35" y2="20" stroke="#050505" stroke-width="2"/>
+        <line x1="45" y1="10" x2="45" y2="20" stroke="#050505" stroke-width="2"/>
+        <circle cx="40" cy="25" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="40" y1="30" x2="40" y2="48" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="48" x2="55" y2="45" stroke="#050505" stroke-width="2"/>
+        <line x1="55" y1="45" x2="50" y2="58" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="48" x2="25" y2="45" stroke="#050505" stroke-width="2"/>
+        <line x1="25" y1="45" x2="30" y2="58" stroke="#050505" stroke-width="2"/>
+      </symbol>
+      <symbol id="ex-thruster" viewBox="0 0 80 80">
+        <line x1="5" y1="70" x2="75" y2="70" stroke="#050505" stroke-width="2"/>
+        <circle cx="40" cy="20" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="40" y1="25" x2="40" y2="45" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="45" x2="30" y2="55" stroke="#050505" stroke-width="2"/>
+        <line x1="30" y1="55" x2="34" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="45" x2="50" y2="55" stroke="#050505" stroke-width="2"/>
+        <line x1="50" y1="55" x2="46" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="30" x2="30" y2="18" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="30" x2="50" y2="18" stroke="#050505" stroke-width="2"/>
+        <rect x="22" y="8" width="12" height="10" rx="1" fill="#ff1a1a"/>
+        <rect x="46" y="8" width="12" height="10" rx="1" fill="#ff1a1a"/>
+        <path d="M 60 55 Q 65 35 60 20" stroke="#ff1a1a" stroke-width="1.5" fill="none" stroke-dasharray="2 2"/>
+      </symbol>
+      <symbol id="ex-swing" viewBox="0 0 80 80">
+        <line x1="5" y1="70" x2="75" y2="70" stroke="#050505" stroke-width="2"/>
+        <circle cx="40" cy="18" r="5" stroke="#050505" stroke-width="2" fill="none"/>
+        <line x1="40" y1="23" x2="40" y2="45" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="45" x2="32" y2="55" stroke="#050505" stroke-width="2"/>
+        <line x1="32" y1="55" x2="34" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="45" x2="48" y2="55" stroke="#050505" stroke-width="2"/>
+        <line x1="48" y1="55" x2="46" y2="70" stroke="#050505" stroke-width="2"/>
+        <line x1="40" y1="30" x2="55" y2="35" stroke="#050505" stroke-width="2"/>
+        <rect x="50" y="32" width="12" height="8" rx="1" fill="#ff1a1a"/>
+        <path d="M 58 40 Q 68 50 60 62" stroke="#ff1a1a" stroke-width="1.5" fill="none" stroke-dasharray="2 2"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="meta">Day 1 · Monday <span class="dot">•</span> 30 min</div>
+      <h3>Upper Body + Hang Practice</h3>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-floor-press"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">DB Floor Press <span class="reps">3 × 15 · 3s down</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight">5 kg ea</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=dumbbell+floor+press+form" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-pike"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">Pike Push-up <span class="reps">3 × 8–12</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight bw">bodyweight</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=pike+pushup+form" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-row"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">One-arm DB Row <span class="reps">3 × 15/side · 2s pause</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight">5 kg</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=one+arm+dumbbell+row+form" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-hang"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">Dead Hang <span class="reps">3 × 30s</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight bw">bodyweight</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=dead+hang+pullup+bar+beginner" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-curl"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">DB Curl + Hammer Curl <span class="reps">3 × 15 each (superset)</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight">5 kg ea</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=dumbbell+curl+hammer+curl+superset" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="meta">Day 2 · Wednesday <span class="dot">•</span> 30 min</div>
+      <h3>Lower Body + Core</h3>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-squat"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">DB Goblet Squat <span class="reps">3 × 15 · 3s down</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight">10 kg (both DBs stacked)</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=goblet+squat+form" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-rdl"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">DB Romanian Deadlift <span class="reps">3 × 15 · 3s down</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight">5 kg ea</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=dumbbell+romanian+deadlift+form" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-bulgarian"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">DB Bulgarian Split Squat <span class="reps">3 × 10/leg</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight">5 kg ea</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=bulgarian+split+squat+dumbbell+form" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-knee"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">Hanging Knee Raise <span class="reps">3 × 8–10</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight bw">bodyweight</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=hanging+knee+raise+form" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-plank"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">Plank <span class="reps">2 × 45s</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight bw">bodyweight</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=proper+plank+form" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="meta">Day 3 · Friday <span class="dot">•</span> 30 min <span class="dot">•</span> Pull-up focus</div>
+      <h3>Pull-up Builder + Full Body</h3>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-scap"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">Scapular Pulls <span class="reps">3 × 10</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight bw">bodyweight</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=scapular+pull+up+beginner" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-negpull"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">Negative Pull-up <span class="reps">3 × 3–5 (5s descent)</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight bw">bodyweight</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=negative+pullup+progression" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-press"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">DB Shoulder Press <span class="reps">3 × 15 · 3s down</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight">5 kg ea</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=dumbbell+shoulder+press+form" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-thruster"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">DB Thruster <span class="reps">3 × 12</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight">5 kg ea</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=dumbbell+thruster+form" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <svg class="ex-svg"><use href="#ex-swing"/></svg>
+        <div class="ex-body">
+          <div class="ex-title">DB Swing <span class="reps">3 × 15</span></div>
+          <div class="ex-meta">
+            <span class="ex-weight">10 kg (both DBs stacked)</span>
+            <a class="ex-demo" href="https://www.youtube.com/results?search_query=dumbbell+swing+form" target="_blank">Watch form ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h4 style="margin-top:32px;">Weekly schedule</h4>
+  <div class="schedule">
+    <div class="day-chip"><div class="d">Mon</div><div class="label">Upper</div></div>
+    <div class="day-chip rest"><div class="d">Tue</div><div class="label">Rest</div></div>
+    <div class="day-chip"><div class="d">Wed</div><div class="label">Lower</div></div>
+    <div class="day-chip rest"><div class="d">Thu</div><div class="label">Rest</div></div>
+    <div class="day-chip"><div class="d">Fri</div><div class="label">Pull-up</div></div>
+    <div class="day-chip rest"><div class="d">Sat</div><div class="label">Walk</div></div>
+    <div class="day-chip rest"><div class="d">Sun</div><div class="label">Rest</div></div>
+  </div>
+
+  <h4 style="margin-top:32px;">Your Pull-up Roadmap</h4>
+  <p class="section-sub" style="margin-bottom:0;">Follow the steps in order. Don't skip — each stage builds the grip, lat, and core strength for the next.</p>
+  <div class="progression">
+    <div class="prog-step">
+      <div class="wk">Week 1–2</div>
+      <div class="goal">Dead Hang</div>
+      <div class="det">3 × 30s hold. Build grip + shoulder stability.</div>
+    </div>
+    <div class="prog-step">
+      <div class="wk">Week 3–4</div>
+      <div class="goal">Scapular Pulls</div>
+      <div class="det">3 × 10. Learn to engage the lats without bending arms.</div>
+    </div>
+    <div class="prog-step">
+      <div class="wk">Week 5–7</div>
+      <div class="goal">Negatives</div>
+      <div class="det">Jump up, lower in 5s. 3 × 5. Build eccentric strength.</div>
+    </div>
+    <div class="prog-step">
+      <div class="wk">Week 8+</div>
+      <div class="goal">Your first pull-up</div>
+      <div class="det">Full rep. Chin over bar. Then keep adding reps.</div>
+    </div>
+  </div>
+
+  <div class="card accent" style="margin-top:24px;">
+    <h3>Progression rules</h3>
+    <ul>
+      <li>Add 1 rep each session until you hit the top of the range — slow and steady</li>
+      <li>Hit the top rep target? Slow the tempo (3s → 4s → 5s down) before starting a new rep cycle</li>
+      <li>Casual pace means: show up, hit your sets, leave. No ego lifts</li>
+      <li>Miss a day? Just pick up where you left off. Don't skip pull-up day — that's the one that matters most</li>
+      <li>Rest days: walk, stretch, play sport. Not zero movement</li>
+    </ul>
+  </div>
+</section>
+
+<section id="rules">
+  <h2>Daily Rules</h2>
+  <p class="section-sub">Non-negotiables. These make or break the cut.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>Movement</h4>
+      <ul>
+        <li>10–12k steps daily</li>
+        <li>2 cardio sessions/week — 20 min incline walk post-weights</li>
+        <li>Train early AM or post-sunset (summer heat)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Hydration & Heat</h4>
+      <ul>
+        <li>5L water minimum (summer)</li>
+        <li>Pinch of salt in morning water</li>
+        <li>Salted lassi 1× daily — cooling + electrolytes</li>
+        <li>Dial back chili, go mint/lemon/coriander</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Sleep & Recovery</h4>
+      <ul>
+        <li>8 hours sleep — non-negotiable</li>
+        <li>No whey, no creatine, no supplements — food does the work</li>
+        <li>Rest days are for walking + stretching, not zero movement</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Flexibility</h4>
+      <ul>
+        <li>1 refeed meal per week (Sunday) — extra carbs, same protein</li>
+        <li>Free anytime: black coffee, green tea, diet sodas</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="timeline">
+  <h2>Expected Timeline</h2>
+  <p class="section-sub">Real numbers. Anyone promising faster is selling something.</p>
+
+  <div class="timeline-item">
+    <div class="week">Week 1</div>
+    <strong>~2kg drop</strong> — mostly water weight, don't get excited.
+  </div>
+  <div class="timeline-item">
+    <div class="week">Weeks 2–4</div>
+    <strong>0.7–1kg/week</strong> real fat loss. Lifts should still climb.
+  </div>
+  <div class="timeline-item">
+    <div class="week">Weeks 5–8</div>
+    <strong>~0.5kg/week</strong> — loss slows as you get leaner. Normal.
+  </div>
+  <div class="timeline-item">
+    <div class="week">Weeks 8–12</div>
+    <strong>Visible abs territory</strong> if you stay tight on meals and steps.
+  </div>
+
+  <div class="warning">
+    <h4>Pull back by +200 kcal if:</h4>
+    <ul>
+      <li>Strength drops 2 weeks in a row</li>
+      <li>Sleep quality tanks</li>
+      <li>No morning wood</li>
+      <li>All-day brain fog at school/work</li>
+    </ul>
+  </div>
+</section>
+
+<section id="shopping">
+  <h2>Weekly Shopping & Cost</h2>
+  <p class="section-sub">Budget build — whole chicken, mandi veggies, mustard oil, rice-only carbs. April 2026 PKR rates.</p>
+
+  <div class="card">
+    <h4>Proteins — weekly cost ~PKR 2,640</h4>
+    <div class="shopping-grid">
+      <div class="shop-item"><span class="desc"><strong>3.75 kg</strong> whole chicken (butcher yourself)</span><span class="price">~1,690</span></div>
+      <div class="shop-item"><span class="desc"><strong>7</strong> eggs</span><span class="price">~140</span></div>
+      <div class="shop-item"><span class="desc"><strong>2.5 kg</strong> plain dahi</span><span class="price">~750</span></div>
+      <div class="shop-item"><span class="desc"><strong>130g</strong> dry chickpeas</span><span class="price">~60</span></div>
+    </div>
+    <p class="meta" style="margin-top:12px;">Whole chicken is PKR 450/kg vs 800 for breast — biggest single saving. 5-min YouTube tutorial pays for itself weekly.</p>
+  </div>
+
+  <div class="card">
+    <h4>Veggies & Carbs (mandi prices) — weekly cost ~PKR 755</h4>
+    <div class="shopping-grid">
+      <div class="shop-item"><span class="desc">Cabbage <strong>~800g</strong></span><span class="price">~60</span></div>
+      <div class="shop-item"><span class="desc">Cucumbers <strong>~1.2 kg</strong></span><span class="price">~150</span></div>
+      <div class="shop-item"><span class="desc">Tomatoes <strong>~1 kg</strong></span><span class="price">~100</span></div>
+      <div class="shop-item"><span class="desc">Onions <strong>~1 kg</strong></span><span class="price">~80</span></div>
+      <div class="shop-item"><span class="desc">Carrots <strong>~400g</strong></span><span class="price">~60</span></div>
+      <div class="shop-item"><span class="desc">Mint + coriander <strong>~100g</strong></span><span class="price">~30</span></div>
+      <div class="shop-item"><span class="desc">Lemons <strong>~500g</strong></span><span class="price">~150</span></div>
+      <div class="shop-item"><span class="desc">Rice <strong>~500g dry</strong> (only carb source)</span><span class="price">~125</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Pantry — amortized weekly ~PKR 140</h4>
+    <div class="shopping-grid">
+      <div class="shop-item"><span class="desc">Fresh ginger + garlic (make paste at home)</span><span class="price">~30/wk</span></div>
+      <div class="shop-item"><span class="desc">Spices — cumin/paprika/chili (2 mo)</span><span class="price">300 total · ~40/wk</span></div>
+      <div class="shop-item"><span class="desc">Vinegar + mustard (2 mo)</span><span class="price">400 total · ~50/wk</span></div>
+      <div class="shop-item"><span class="desc">Mustard oil <strong>1 L</strong> (2 mo)</span><span class="price">400 total · ~50/wk</span></div>
+    </div>
+  </div>
+
+  <div class="total-card">
+    <div>
+      <div class="tot-label">Weekly groceries</div>
+      <div class="tot-value">PKR <span class="c">~3,535</span></div>
+      <div class="tot-sub">proteins 2,640 · veg/carbs 755 · pantry 140</div>
+    </div>
+    <div>
+      <div class="tot-label">Per day</div>
+      <div class="tot-value">~<span class="c">505</span></div>
+      <div class="tot-sub">per meal: ~255</div>
+    </div>
+    <div>
+      <div class="tot-label">Per month</div>
+      <div class="tot-value">~<span class="c">14,140</span></div>
+      <div class="tot-sub">down from 19,600 · saves ~5,500/mo</div>
+    </div>
+  </div>
+
+  <div class="warning" style="margin-top:16px;">
+    <h4>Where the savings came from</h4>
+    <ul>
+      <li><strong>Whole chicken</strong> (butcher yourself) vs pre-cut → saves ~800/wk</li>
+      <li><strong>Mustard oil</strong> instead of olive → saves ~135/wk</li>
+      <li><strong>Fresh garlic-ginger</strong> instead of jar paste → saves ~40/wk</li>
+      <li><strong>Sabzi mandi</strong> instead of supermarket veg → saves ~240/wk</li>
+      <li><strong>Rice only (no atta)</strong> → saves ~130/wk</li>
+    </ul>
+  </div>
+
+  <div class="card accent" style="margin-top:16px;">
+    <h4>Butcher-yourself chicken (5-min job)</h4>
+    <ul>
+      <li>1 whole chicken (~1.5 kg) → roughly 400g breast + 500g thighs + 300g drumsticks/wings + frame</li>
+      <li>Separate breast for lunch prep, thighs for dinner, save the frame + bones for shorba/stock</li>
+      <li>Freeze what you're not cooking same day</li>
+      <li>Buy 2–3 whole chickens per week → 3–4.5 kg raw chicken</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Plan built 2026-04-24.</strong> Re-assess at week 4 — adjust calories only if progress stalls for 14+ days.</p>
+</footer>
+
+</div>
+
+<button class="to-top" id="toTop" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+  const btn = document.getElementById('toTop');
+  const toggle = () => btn.classList.toggle('visible', window.scrollY > 400);
+  window.addEventListener('scroll', toggle, { passive: true });
+  toggle();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
